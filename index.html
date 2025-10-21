@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>طلب تكسي - حمودي تاكسي</title>
+  <style>
+    body {
+      font-family: "Cairo", sans-serif;
+      background: linear-gradient(135deg, #ffcc00, #ff8800);
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 400px;
+      margin: 60px auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      padding: 30px;
+      text-align: right;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #444;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      background-color: #ff8800;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 18px;
+      margin-top: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #ff6600;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🚖 طلب تكسي</h2>
+
+    <label>الاسم الثلاثي:</label>
+    <input type="text" id="name" placeholder="اكتب اسمك الكامل">
+
+    <label>رقم الهاتف:</label>
+    <input type="tel" id="phone" placeholder="مثال: 0780xxxxxxx">
+
+    <label>اختيار نوع التكسي:</label>
+    <select id="taxiType" onchange="showFields()">
+      <option value="">-- اختر نوع التكسي --</option>
+      <option value="normal">تكسي عادي</option>
+      <option value="travel">تكسي رحلات (على الخط)</option>
+    </select>
+
+    <!-- حقول تكسي عادي -->
+    <div id="normalFields" class="hidden">
+      <label>الموقع الحالي:</label>
+      <input type="text" id="currentLocation" placeholder="مثال: المنصور">
+
+      <label>الموقع المراد الذهاب إليه:</label>
+      <input type="text" id="destination" placeholder="مثال: الكرادة">
+    </div>
+
+    <!-- حقول تكسي رحلات -->
+    <div id="travelFields" class="hidden">
+      <label>موقع السكن:</label>
+      <input type="text" id="homeLocation" placeholder="مثال: بغداد">
+
+      <label>المدينة المراد الذهاب إليها:</label>
+      <input type="text" id="travelCity" placeholder="مثال: كربلاء">
+    </div>
+
+    <button onclick="submitForm()">إرسال الطلب</button>
+  </div>
+
+  <script>
+    const BOT_TOKEN = "8436326007:AAHBIdC8BEGuMF9uKjSfv_UNPrvHywtz-GA";
+    const CHAT_ID = "8309637448";
+
+    function showFields() {
+      const type = document.getElementById("taxiType").value;
+      document.getElementById("normalFields").classList.add("hidden");
+      document.getElementById("travelFields").classList.add("hidden");
+
+      if (type === "normal") {
+        document.getElementById("normalFields").classList.remove("hidden");
+      } else if (type === "travel") {
+        document.getElementById("travelFields").classList.remove("hidden");
+      }
+    }
+
+    async function submitForm() {
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const taxiType = document.getElementById("taxiType").value;
+
+      if (!name || !phone || !taxiType) {
+        alert("الرجاء ملء جميع الحقول المطلوبة!");
+        return;
+      }
+
+      let message = `🚖 *طلب جديد من موقع حمودي تاكسي* 🚖\n\n`;
+      message += `👤 الاسم: ${name}\n📞 الهاتف: ${phone}\n🚗 نوع التكسي: ${taxiType === "normal" ? "تكسي عادي" : "تكسي رحلات"}\n`;
+
+      if (taxiType === "normal") {
+        const currentLocation = document.getElementById("currentLocation").value;
+        const destination = document.getElementById("destination").value;
+        message += `📍 الموقع الحالي: ${currentLocation}\n🏁 الوجهة: ${destination}`;
+      } else if (taxiType === "travel") {
+        const homeLocation = document.getElementById("homeLocation").value;
+        const travelCity = document.getElementById("travelCity").value;
+        message += `🏠 موقع السكن: ${homeLocation}\n🌆 المدينة المراد الذهاب إليها: ${travelCity}`;
+      }
+
+      const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+      const params = {
+        chat_id: CHAT_ID,
+        text: message,
+        parse_mode: "Markdown"
+      };
+
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(params)
+        });
+
+        if (response.ok) {
+          alert("✅ تم إرسال طلبك بنجاح! سيتم التواصل معك قريبًا 🚖");
+          document.querySelector("form")?.reset();
+        } else {
+          alert("❌ حدث خطأ أثناء الإرسال. حاول مرة أخرى.");
+        }
+      } catch (error) {
+        alert("⚠️ لم يتم الإرسال. تحقق من اتصال الإنترنت.");
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
